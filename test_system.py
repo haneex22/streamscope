@@ -1,4 +1,6 @@
 import csv
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 import psycopg
@@ -14,10 +16,10 @@ from stream import Event, collapse, simulate
 
 
 @pytest.fixture(scope="module", autouse=True)
-def isolate(tmp_path_factory):
-    with pytest.MonkeyPatch.context() as patch:
+def isolate():
+    with TemporaryDirectory() as root, pytest.MonkeyPatch.context() as patch:
         patch.setattr(server, "Store", lambda: Store(temporary=True))
-        patch.setattr(model, "MODEL", tmp_path_factory.mktemp("models") / "test.joblib")
+        patch.setattr(model, "MODEL", Path(root) / "test.joblib")
         yield
 
 
