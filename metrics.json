@@ -1,0 +1,28 @@
+{
+  "validation": {
+    "linear": 0.90625,
+    "tree": 0.9526248399487837
+  },
+  "winner": "tree",
+  "test": {
+    "precision_score": 0.955026455026455,
+    "recall_score": 0.9232736572890026,
+    "f1_score": 0.9388816644993498,
+    "accuracy_score": 0.9765
+  },
+  "matrix": [
+    [
+      1592,
+      17
+    ],
+    [
+      30,
+      361
+    ]
+  ],
+  "mistakes": [
+    17,
+    12,
+    18
+  ]
+}
