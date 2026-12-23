@@ -1,0 +1,20 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 180
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam monochrome true
+skinparam shadowing false
+[Контроллеры] as api
+[Сводка] as agg
+[Модель] as ml
+[Хранилище] as db
+[Генератор] as gen
+[Проверка и группировка] as val
+api -right-> agg : выборка
+agg -right-> ml : predict
+api --> val : пакет
+val -right-> db : запись
+agg --> db : чтение
+gen -left-> db : демо
+@enduml

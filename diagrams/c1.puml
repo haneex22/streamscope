@@ -1,0 +1,14 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 180
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam monochrome true
+skinparam shadowing false
+actor "Оператор" as u
+rectangle "StreamScope\nМониторинг" as app
+rectangle "Веб-сервисы\nИсточник данных" as api
+u -right-> app : фильтры
+api -left-> app : события
+app --> u : сводка и CSV
+@enduml

@@ -1,0 +1,16 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 180
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam monochrome true
+skinparam shadowing false
+[Браузер\nJavaScript] as web
+[FastAPI\nPython] as app
+database "PostgreSQL\nbuckets" as db
+[Отправитель] as ext
+web -right-> app : HTTP
+app -right-> db : SQL
+app --> web : SSE
+ext -up-> app : JSON
+@enduml

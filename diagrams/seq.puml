@@ -1,0 +1,24 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 180
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam monochrome true
+skinparam shadowing false
+participant "Отправитель" as A
+participant "FastAPI" as B
+database "PostgreSQL" as C
+participant "Браузер" as D
+A -> B : POST /api/events
+B -> B : Проверка и свёртка
+B -> C : UPSERT
+C --> B : Успех
+B --> A : 200 OK
+D -> B : GET /api/live
+loop Каждую секунду
+ B -> C : SELECT
+ C --> B : Окна
+ B -> B : Сводка и predict
+ B --> D : SSE / JSON
+end
+@enduml

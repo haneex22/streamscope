@@ -1,0 +1,20 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 180
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam monochrome true
+skinparam shadowing false
+start
+:10 000 окон с метками;
+:Стратификация 60 / 20 / 20;
+fork
+:Логистическая регрессия;
+fork again
+:Дерево глубины до 3;
+end fork
+:Сравнение F1 на валидации;
+:Проверка победителя на тесте;
+:Сохранение модели;
+stop
+@enduml

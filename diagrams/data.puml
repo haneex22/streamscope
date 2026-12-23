@@ -1,0 +1,24 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 180
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam monochrome true
+skinparam shadowing false
+class "Событие" as e {
+service : str
+ms : float
+error : bool
+}
+class "Окно сервиса" as w {
+source, service, ts
+n, errors : bigint
+total, peak : float8
+}
+class "Снимок" as s {
+series, services
+summary, alerts
+}
+e "*" -right-> "1" w : свёртка
+w "*" -right-> "1" s : выборка
+@enduml
