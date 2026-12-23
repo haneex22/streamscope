@@ -1,0 +1,19 @@
+{
+  "system": "Windows-10-10.0.19045-SP0",
+  "cpu": "Intel64 Family 6 Model 167 Stepping 1, GenuineIntel",
+  "service": "loadf241ac",
+  "seconds": 5.284515500010457,
+  "eps": 189232,
+  "median_ms": 30.595650023315102,
+  "p95_ms": 33.19960000226274,
+  "max_ms": 48.432999989017844,
+  "rows": 6,
+  "max_interval": 1.0077195999911055,
+  "summary": {
+    "n": 1000000,
+    "errors": 10000,
+    "ms": 99.5,
+    "rate": 1.0,
+    "peak": 149.0
+  }
+}
