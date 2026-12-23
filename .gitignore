@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.*cache/
+*.pyc
+.runtime/
+.env
+*.log
+*.joblib
+test-results/
+~$*
