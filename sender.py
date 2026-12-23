@@ -12,11 +12,11 @@ def send(i):
         peak = service == "search" and i % 30 < 4
         for _ in range(random.randint(500, 1500)):
             rows.append(
-                dict(
-                    service=service,
-                    ms=round(random.uniform(50, 150) + 300 * peak, 2),
-                    error=random.random() < 0.01,
-                )
+                {
+                    "service": service,
+                    "ms": round(random.uniform(50, 150) + 300 * peak, 2),
+                    "error": random.random() < 0.01,
+                }
             )
     req = Request(
         "http://127.0.0.1:8038/api/events",

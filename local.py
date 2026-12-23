@@ -41,7 +41,10 @@ def cluster():
         )
     ctl = [str(binary), *common]
     started = (
-        subprocess.run([*ctl, "status"], stdout=subprocess.DEVNULL).returncode != 0
+        subprocess.run(
+            [*ctl, "status"], check=False, stdout=subprocess.DEVNULL
+        ).returncode
+        != 0
     )
     if started:
         subprocess.run(
@@ -63,4 +66,4 @@ if __name__ == "__main__":
             uvicorn.run("server:app", host="127.0.0.1", port=8038)
     finally:
         if ctl:
-            subprocess.run([*ctl, "stop"])
+            subprocess.run([*ctl, "stop"], check=True)

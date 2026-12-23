@@ -56,13 +56,15 @@ def train():
         f.__name__: float(f(y[test], pred))
         for f in (precision_score, recall_score, f1_score, accuracy_score)
     }
-    report = dict(
-        validation=scores,
-        winner=best,
-        test=metrics,
-        matrix=confusion_matrix(y[test], pred).tolist(),
-        mistakes=[int(((kind[test] == k) & (pred != y[test])).sum()) for k in range(3)],
-    )
+    report = {
+        "validation": scores,
+        "winner": best,
+        "test": metrics,
+        "matrix": confusion_matrix(y[test], pred).tolist(),
+        "mistakes": [
+            int(((kind[test] == k) & (pred != y[test])).sum()) for k in range(3)
+        ],
+    }
     MODEL.parent.mkdir(exist_ok=True)
     joblib.dump(model, MODEL)
     return report

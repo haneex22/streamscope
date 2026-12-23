@@ -39,7 +39,7 @@ async def produce(store):
                     await asyncio.to_thread(store.clean, t)
                 previous = t
             except Exception:
-                logging.exception("Demo producer failed")
+                logging.getLogger(__name__).exception("Demo producer failed")
         await asyncio.sleep(0.2)
 
 
@@ -69,7 +69,7 @@ def ingest(events: Annotated[list[Event], Body(min_length=1, max_length=10000)])
     ts = now()
     rows = list(collapse(events, ts))
     app.state.store.save(rows)
-    return dict(accepted=len(events), ts=ts, services=len(rows))
+    return {"accepted": len(events), "ts": ts, "services": len(rows)}
 
 
 def merge(group, n, e, total, peak):
@@ -81,13 +81,13 @@ def merge(group, n, e, total, peak):
 
 def metrics(values):
     n, e, total, peak = values
-    return dict(
-        n=n,
-        errors=e,
-        ms=round(total / max(1, n), 2),
-        rate=round(100 * e / max(1, n), 3),
-        peak=round(peak, 2),
-    )
+    return {
+        "n": n,
+        "errors": e,
+        "ms": round(total / max(1, n), 2),
+        "rate": round(100 * e / max(1, n), 3),
+        "peak": round(peak, 2),
+    }
 
 
 def summarize(rows, model):
@@ -104,13 +104,13 @@ def summarize(rows, model):
         for (t, s, n, e, v, p), flag in zip(rows, model.predict(features)):
             if flag:
                 alerts.append(dict(ts=t, service=s, **metrics([n, e, v, p])))
-    return dict(
-        summary=metrics(all_values),
-        series=[dict(ts=t, **metrics(v)) for t, v in by_time.items()],
-        services=[dict(service=s, **metrics(v)) for s, v in services.items()],
-        alerts=alerts[::-1][:100],
-        count=len(alerts),
-    )
+    return {
+        "summary": metrics(all_values),
+        "series": [dict(ts=t, **metrics(v)) for t, v in by_time.items()],
+        "services": [dict(service=s, **metrics(v)) for s, v in services.items()],
+        "alerts": alerts[::-1][:100],
+        "count": len(alerts),
+    }
 
 
 def filters(
@@ -122,7 +122,7 @@ def filters(
 
 
 @app.get("/api/snapshot")
-def snapshot(params=Depends(filters)):
+def snapshot(params: Annotated[tuple, Depends(filters)]):
     source, seconds, service = params
     t = now()
     rows = app.state.store.read(source, t, seconds, service)
@@ -132,7 +132,7 @@ def snapshot(params=Depends(filters)):
 
 
 @app.get("/api/live")
-async def live(params=Depends(filters)):
+async def live(params: Annotated[tuple, Depends(filters)]):
     async def frames():
         while True:
             result = await asyncio.to_thread(snapshot, params)
@@ -145,7 +145,10 @@ async def live(params=Depends(filters)):
 
 
 @app.get("/api/export")
-def export(params=Depends(filters), end: int | None = Query(None, ge=0, le=9999999999)):
+def export(
+    params: Annotated[tuple, Depends(filters)],
+    end: int | None = Query(None, ge=0, le=9999999999),
+):
     source, seconds, service = params
     buf = io.StringIO()
     writer = csv.writer(buf)

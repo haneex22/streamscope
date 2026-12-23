@@ -1,5 +1,6 @@
 """Run against the local demo instance. Retains the test series for inspection."""
 
+import itertools
 import json
 import platform
 import statistics
@@ -10,7 +11,7 @@ from urllib.request import Request, urlopen
 url = "http://127.0.0.1:8038/api/"
 name = "load" + uuid.uuid4().hex[:6]
 body = json.dumps(
-    [dict(service=name, ms=50 + i % 100, error=i % 100 == 0) for i in range(5000)]
+    [{"service": name, "ms": 50 + i % 100, "error": i % 100 == 0} for i in range(5000)]
 ).encode()
 request = Request(
     url + "events", data=body, headers={"Content-Type": "application/json"}
@@ -34,19 +35,19 @@ with urlopen(url + "live", timeout=5) as r:
             frames.append(time.perf_counter())
 print(
     json.dumps(
-        dict(
-            system=platform.platform(),
-            cpu=platform.processor(),
-            service=name,
-            seconds=elapsed,
-            eps=int(1000000 / elapsed),
-            median_ms=statistics.median(times) * 1000,
-            p95_ms=sorted(times)[189] * 1000,
-            max_ms=max(times) * 1000,
-            rows=len(result["series"]),
-            max_interval=max(b - a for a, b in zip(frames, frames[1:])),
-            summary=result["summary"],
-        ),
+        {
+            "system": platform.platform(),
+            "cpu": platform.processor(),
+            "service": name,
+            "seconds": elapsed,
+            "eps": int(1000000 / elapsed),
+            "median_ms": statistics.median(times) * 1000,
+            "p95_ms": sorted(times)[189] * 1000,
+            "max_ms": max(times) * 1000,
+            "rows": len(result["series"]),
+            "max_interval": max(b - a for a, b in itertools.pairwise(frames)),
+            "summary": result["summary"],
+        },
         indent=2,
     )
 )
