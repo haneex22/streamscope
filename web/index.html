@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StreamScope · Мониторинг</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong
+          ><svg width="33" height="33" viewBox="0 0 32 32">
+            <rect width="32" height="32" rx="9" fill="#5345db" />
+            <path
+              d="M5 17h5l4-9 4 16 4-10 2 3h3"
+              stroke="white"
+              fill="none"
+              stroke-width="2.5"
+            /></svg
+          >StreamScope</strong
+        >
+        <span id="status" role="status">Подключение</span
+        ><time id="clock"></time><a href="/docs" target="_blank">API ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="title">
+        <div>
+          <h1>Мониторинг сервисов</h1>
+          <div id="subtitle">Секундные интервалы · время локальное</div>
+        </div>
+        <div class="tools">
+          <button id="pause">Ⅱ　Пауза</button
+          ><a class="button" id="csv">↓　Скачать CSV</a>
+        </div>
+      </section>
+      <section class="bar">
+        <label
+          >Источник<select id="source">
+            <option value="demo">Демопоток</option>
+            <option value="api">Внешний API</option>
+          </select></label
+        >
+        <label
+          >Сервис<select id="service">
+            <option value="">Все сервисы</option>
+          </select></label
+        >
+        <div id="range">
+          <button data-s="60" class="active">1 мин</button
+          ><button data-s="300">5 мин</button
+          ><button data-s="900">15 мин</button>
+        </div>
+      </section>
+      <section id="empty" hidden>
+        За выбранный период нет событий. Отправьте JSON на POST /api/events или
+        выберите другой период. <button id="sample">Отправить пример</button>
+      </section>
+      <section class="cards"></section>
+      <section class="charts">
+        <article>
+          <div class="row">
+            <h2>Интенсивность потока</h2>
+            <small>событий/с</small>
+          </div>
+          <canvas id="traffic" aria-label="Число событий за секунду"></canvas>
+        </article>
+        <article>
+          <div class="row">
+            <h2>Время ответа</h2>
+            <small>среднее, мс</small>
+          </div>
+          <canvas
+            id="latency"
+            aria-label="Средняя задержка за секунду"
+          ></canvas>
+        </article>
+      </section>
+      <section class="tables">
+        <article>
+          <div class="row">
+            <h2>Сервисы</h2>
+            <small>Выберите строку для фильтрации</small>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Название</th>
+                  <th>События</th>
+                  <th>Среднее</th>
+                  <th>Пик</th>
+                  <th>Ошибки</th>
+                </tr>
+              </thead>
+              <tbody id="list"></tbody>
+            </table>
+          </div>
+        </article>
+        <article>
+          <div class="row">
+            <h2>Аномалии <b id="count"></b></h2>
+            <small>Дерево решений</small>
+          </div>
+          <div id="alerts"></div>
+        </article>
+      </section>
+      <footer>
+        StreamScope　/　Обновление раз в секунду　·　Последние 100 аномальных
+        интервалов　·　CSV по сервисам за выбранный период
+      </footer>
+    </main>
+    <div id="tip" hidden></div>
+  </body>
+</html>

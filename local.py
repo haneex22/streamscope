@@ -1,7 +1,12 @@
 """One-command local PostgreSQL cluster and application."""
 
-import os, sys, subprocess, secrets, shutil
+import os
+import secrets
+import shutil
+import subprocess
+import sys
 from pathlib import Path
+
 import uvicorn
 
 

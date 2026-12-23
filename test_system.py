@@ -1,9 +1,11 @@
 from uuid import uuid4
+
 import pytest
 from fastapi.testclient import TestClient
+
+from model import load_model, train
 from server import app, summarize
 from stream import Event, collapse, simulate
-from model import load_model, train
 
 
 def test_train():

@@ -1,7 +1,11 @@
 """Run against the local demo instance. Retains the test series for inspection."""
 
-import time, json, statistics, uuid, platform
-from urllib.request import urlopen, Request
+import json
+import platform
+import statistics
+import time
+import uuid
+from urllib.request import Request, urlopen
 
 url = "http://127.0.0.1:8038/api/"
 name = "load" + uuid.uuid4().hex[:6]

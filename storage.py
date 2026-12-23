@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+
 import psycopg
 
 UPSERT = """INSERT INTO buckets AS b VALUES (%s,%s,%s,%s,%s,%s,%s)

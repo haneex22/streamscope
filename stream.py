@@ -1,5 +1,6 @@
 import math
 from collections import defaultdict
+
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 

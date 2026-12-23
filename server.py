@@ -1,11 +1,18 @@
-import asyncio, csv, io, json, time, logging
+import asyncio
+import csv
+import io
+import json
+import logging
+import time
 from collections import defaultdict
 from contextlib import asynccontextmanager, suppress
 from typing import Annotated, Literal
-from fastapi import FastAPI, Body, Depends, Query
-from fastapi.responses import StreamingResponse, Response
+
+from fastapi import Body, Depends, FastAPI, Query
+from fastapi.responses import Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+
 from model import load_model
 from storage import Store
 from stream import Event, collapse, simulate
