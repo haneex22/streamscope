@@ -1,11 +1,11 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-const fmt = (x) => x.toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+const fmt = (x) => x.toLocaleString("ru-RU", { maximumFractionDigits: x > 0 && x < 0.01 ? 4 : 2 });
 const time = (t) => new Date(t * 1000).toLocaleTimeString("ru-RU");
 let seconds = 60,
   stream,
   paused = false,
-  last;
+  last, frozenUrl, query;
 function statusLabel(s, ok = false) {
   $("status").textContent = s;
   $("status").classList.toggle("on", ok);
@@ -15,7 +15,10 @@ function connect() {
   paused = false;
   $("pause").textContent = "Ⅱ　Пауза";
   statusLabel("Подключение");
-  const query = new URLSearchParams({
+  if (frozenUrl) URL.revokeObjectURL(frozenUrl);
+  $("csv").removeAttribute("href");
+  $("pause").disabled = true;
+  query = new URLSearchParams({
     seconds,
     source: $("source").value,
     service: $("service").value,
@@ -23,6 +26,8 @@ function connect() {
   stream = new EventSource("/api/live?" + query);
   stream.onerror = () => statusLabel("Повтор связи");
   stream.onmessage = (e) => {
+    if (paused || e.target !== stream) return;
+    $("pause").disabled = false;
     last = JSON.parse(e.data);
     statusLabel("В эфире", true);
     $("csv").href = "/api/export?" + query + "&end=" + last.ts;
@@ -47,7 +52,7 @@ function draw(id, key, color, d) {
   ctx.fillStyle = "#667391";
   for (let i = 0; i < 5; i++) {
     let v = (max * i) / 4;
-    ctx.fillText(fmt(Math.round(v)), 0, y(v) + 4);
+    ctx.fillText(fmt(max < 8 ? v : Math.round(v)), 0, y(v) + 4);
     ctx.fillStyle = "#edf0f7";
     ctx.fillRect(48, y(v), w - 72, 1);
     ctx.fillStyle = "#667391";
@@ -109,7 +114,7 @@ function draw(id, key, color, d) {
 function render(d) {
   $("clock").textContent = time(d.ts);
   $("empty").hidden = !!d.summary.n;
-  $("sample").hidden = d.source !== "api" || !!$("service").value;
+
   if (!$("service").value) {
     const names = d.services.map((s) => s.service);
     if (
@@ -128,7 +133,7 @@ function render(d) {
   const s = d.summary;
   const cards = [
     ["Обработано", s.n, "событий", "Σ"],
-    ["Средний поток", Math.round(s.n / d.seconds), "соб./с", "↗"],
+    ["Средний поток", s.n / d.seconds, "соб./с", "↗"],
     ["Время ответа", s.ms, "мс", "◷"],
     ["Доля ошибок", s.rate, "%", "!"],
   ];
@@ -182,6 +187,8 @@ function render(d) {
       .join("") || "Нет отмеченных интервалов";
 }
 $("source").onchange = () => {
+  $("packet").hidden = $("source").value !== "api";
+  $("feedback").textContent = "";
   $("service").replaceChildren(new Option("Все сервисы", ""));
   connect();
 };
@@ -199,28 +206,73 @@ $("range").onclick = (e) => {
   seconds = Number(e.target.dataset.s);
   connect();
 };
-$("pause").onclick = () => {
+$("pause").onclick = async () => {
   if (paused) return connect();
   paused = true;
   stream.close();
-  statusLabel("Пауза");
+  const current = stream;
+  $("pause").disabled = true;
+  $("csv").removeAttribute("href");
+  statusLabel("Сохранение");
+  try {
+    const res = await fetch("/api/snapshot?" + query + "&freeze=true");
+    if (!res.ok) throw Error();
+    const frame = await res.json();
+    if (current !== stream) return;
+    last = frame;
+    frozenUrl = URL.createObjectURL(new Blob([frame.csv], { type: "text/csv" }));
+    $("csv").href = frozenUrl;
+    render(frame);
+    statusLabel("Пауза");
+  } catch {
+    if (current !== stream) return;
+    statusLabel("Снимок недоступен");
+  }
+  $("pause").disabled = false;
   $("pause").textContent = "▶　Продолжить";
 };
-$("sample").onclick = async () => {
+$("submit-packet").onsubmit = async (event) => {
+  event.preventDefault();
+  const output = $("feedback");
+  const show = (msg, error = false) => {
+    output.textContent = msg;
+    output.classList.toggle("bad", error);
+  };
+  $("submit").disabled = true;
   try {
     const res = await fetch("/api/events", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify([
-        { service: "example", ms: 420, error: true },
-        { service: "example", ms: 90, error: false },
-      ]),
+      body: $("payload").value,
     });
-    if (!res.ok) throw Error();
-    connect();
+    const data = await res.json();
+    if (!res.ok) {
+      const problem = data.detail?.[0];
+      const index = problem?.loc?.[1];
+      const field = problem?.loc?.[2];
+      const hint = {
+        ms: "ms — число от 0 до 60 000",
+        service: "service — имя до 32 символов, начало с латинской буквы",
+        error: "error — true или false",
+      }[field];
+      const reason = problem?.type === "json_invalid" ? "проверьте синтаксис JSON"
+        : Number.isInteger(index) ? "элемент №" + (index + 1) + ", " + (hint || "проверьте поля")
+        : "нужен массив из 1–10 000 событий";
+      show("HTTP " + res.status + " · Пакет отклонён, " + reason, true);
+      return;
+    }
+    show("HTTP 200 · Принято событий: " + data.accepted + " · Сервисов: " +
+      data.services + " · " + time(data.ts));
+    if ($("source").value === "api") {
+      $("service").value = "";
+      connect();
+    }
   } catch {
-    statusLabel("Ошибка отправки");
+    show("Нет подтверждения от сервера. Проверьте поток перед повторной отправкой.", true);
+  } finally {
+    $("submit").disabled = false;
   }
 };
+$("payload").oninput = () => { $("feedback").textContent = ""; };
 window.onresize = () => last && render(last);
 connect();

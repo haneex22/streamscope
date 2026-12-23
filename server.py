@@ -122,13 +122,17 @@ def filters(
 
 
 @app.get("/api/snapshot")
-def snapshot(params: Annotated[tuple, Depends(filters)]):
+def snapshot(params: Annotated[tuple, Depends(filters)], freeze: bool = False):
     source, seconds, service = params
     t = now()
     rows = app.state.store.read(source, t, seconds, service)
-    return dict(
+    result = dict(
         ts=t, seconds=seconds, source=source, **summarize(rows, app.state.model)
     )
+    if freeze:
+        # Both views must use exactly the same rows, including the open second.
+        result["csv"] = csv_text(rows)
+    return result
 
 
 @app.get("/api/live")
@@ -144,21 +148,26 @@ async def live(params: Annotated[tuple, Depends(filters)]):
     )
 
 
+def csv_text(rows):
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["unix_s", "service", "events", "errors", "mean_ms", "peak_ms"])
+    for t, s, n, e, v, p in rows:
+        writer.writerow([t, s, n, e, round(v / n, 3), round(p, 3)])
+    return buf.getvalue()
+
+
 @app.get("/api/export")
 def export(
     params: Annotated[tuple, Depends(filters)],
     end: int | None = Query(None, ge=0, le=9999999999),
 ):
     source, seconds, service = params
-    buf = io.StringIO()
-    writer = csv.writer(buf)
-    writer.writerow(["unix_s", "service", "events", "errors", "mean_ms", "peak_ms"])
-    for t, s, n, e, v, p in app.state.store.read(
+    rows = app.state.store.read(
         source, end if end is not None else now(), seconds, service
-    ):
-        writer.writerow([t, s, n, e, round(v / n, 3), round(p, 3)])
+    )
     return Response(
-        buf.getvalue(),
+        csv_text(rows),
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=stream.csv"},
     )

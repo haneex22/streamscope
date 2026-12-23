@@ -322,3 +322,13 @@ footer {
     gap: 6px;
   }
 }
+
+#packet { margin-top: 16px; padding: 14px 20px; border: 1px solid #dce1ed;
+  border-radius: 12px; background: white; }
+summary { color: #5043ce; cursor: pointer; font-weight: 600; }
+#submit-packet { margin-top: 14px; }
+textarea { width: 100%; margin: 8px 0; border: 1px solid #dce1ed; border-radius: 8px;
+  padding: 10px; font: 14px/1.35 Consolas, monospace; color: #192342; resize: vertical; }
+output { display: inline-block; padding: 6px; color: #047463; font-weight: 600; }
+.bad { color: #ad3518; }
+button:disabled, #csv:not([href]) { opacity: .6; cursor: wait; }

@@ -60,7 +60,9 @@ def cluster():
 if __name__ == "__main__":
     ctl = None if os.getenv("DATABASE_URL") else cluster()
     try:
-        if "test" in sys.argv:
+        if "compare" in sys.argv:
+            subprocess.run([sys.executable, "compare.py"], check=True)
+        elif "test" in sys.argv:
             subprocess.run([sys.executable, "-m", "pytest", "-q"], check=True)
         else:
             uvicorn.run("server:app", host="127.0.0.1", port=8038)

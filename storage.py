@@ -3,22 +3,27 @@ from pathlib import Path
 
 import psycopg
 
-UPSERT = """INSERT INTO buckets AS b VALUES (%s,%s,%s,%s,%s,%s,%s)
-ON CONFLICT(source,service,ts) DO UPDATE SET
+INSERT = """INSERT INTO buckets AS b VALUES (%s,%s,%s,%s,%s,%s,%s)
+ON CONFLICT(source,service,ts) """
+UPSERT = (
+    INSERT
+    + """DO UPDATE SET
 n=b.n+excluded.n, errors=b.errors+excluded.errors,
 total=b.total+excluded.total, peak=greatest(b.peak,excluded.peak)"""
+)
 
 
 class Store:
-    def __init__(self):
+    def __init__(self, *, temporary=False):
         self.db = psycopg.connect(os.environ["DATABASE_URL"], autocommit=True)
-        self.db.execute(Path("schema.sql").read_text())
+        schema = Path("schema.sql").read_text()
+        if temporary:
+            schema = schema.replace("CREATE TABLE", "CREATE TEMP TABLE")
+        self.db.execute(schema)
 
     def save(self, rows, demo=False):
-        with self.db.cursor() as cur:
-            cur.executemany(
-                UPSERT.split("DO UPDATE")[0] + "DO NOTHING" if demo else UPSERT, rows
-            )
+        with self.db.cursor() as cur, self.db.transaction():
+            cur.executemany(INSERT + "DO NOTHING" if demo else UPSERT, rows)
 
     def clean(self, ts):
         self.db.execute("DELETE FROM buckets WHERE ts<=%s", (ts - 86400,))
